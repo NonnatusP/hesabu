@@ -399,7 +399,7 @@ count();
 
 
 /* Text size, remembered in this browser only */
-(function(){var z=100;try{z=parseInt(localStorage.getItem('hesabu-size'),10)||100}catch(e){}
+(function(){var z=80;try{z=parseInt(localStorage.getItem('hesabu-size'),10)||80}catch(e){}
 function set(v){z=Math.max(80,Math.min(130,v));document.documentElement.style.fontSize=z+'%';try{localStorage.setItem('hesabu-size',z)}catch(e){}}
 set(z);document.getElementById('fm').addEventListener('click',function(){set(z-5)});document.getElementById('fp').addEventListener('click',function(){set(z+5)})})();
 
