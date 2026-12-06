@@ -13,8 +13,9 @@
 :root{--bg:#f4f5f2;--card:#fff;--ink:#16233a;--ink2:#56627a;--line:#d9ddd6;--accent:#e4570f;--curve:#0e7c86;--ok:#2f7d32;--bad:#b3261e;--display:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101722;--card:#18212f;--ink:#e8ecf3;--ink2:#9aa6bb;--line:#2b3649;--accent:#ff8a4c;--curve:#4fc3cc;--ok:#6fcf74;--bad:#ff8a80;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#101722;--card:#18212f;--ink:#e8ecf3;--ink2:#9aa6bb;--line:#2b3649;--accent:#ff8a4c;--curve:#4fc3cc;--ok:#6fcf74;--bad:#ff8a80;color-scheme:dark}
+html{font-size:100%;-webkit-text-size-adjust:100%}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 var(--body)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1.0625rem/1.55 var(--body)}
 h1,h2,h3,h4{font-family:var(--display);font-weight:700;text-wrap:balance;line-height:1.15;margin:0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -24,16 +25,19 @@ h1,h2,h3,h4{font-family:var(--display);font-weight:700;text-wrap:balance;line-he
 main{max-width:760px;margin:0 auto;padding:28px 16px 64px;display:flex;flex-direction:column;gap:20px}
 .top h1{font-size:clamp(30px,6vw,44px)}
 .top p{color:var(--ink2);margin:10px 0 0;max-width:60ch}
-.prog{font-family:var(--display);font-weight:700;font-size:18px;color:var(--accent)}
+.tsz{display:flex;gap:8px;align-items:center;margin-top:12px;color:var(--ink2);font-size:.9rem}
+.tsz button{background:var(--card);color:var(--ink);border:1px solid var(--line);min-width:44px}
+.prog{font-family:var(--display);font-weight:700;font-size:1.125rem;color:var(--accent)}
 .sub{color:var(--ink2);margin:0}
 .how{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 20px}
-.how h2{font-size:20px;margin-bottom:6px}
+.how h2{font-size:1.25rem;margin-bottom:6px}
 .how ol{margin:0;padding-left:20px;color:var(--ink2)}
 </style>
 <main>
 <header class="top">
 <h1>Hesabu: Calculus From Scratch</h1>
 <p>Differentiation and integration, built from what you already do on site: reading gradients and summing areas. Three levels, from first gradients to surfaces and vector fields. Works offline once opened.</p>
+<div class="tsz">Text size <button id="fm" aria-label="Smaller text">A−</button><button id="fp" aria-label="Larger text">A+</button></div>
 </header>
 <div class="prog" id="prog" aria-live="polite">0 of 18 stages done</div>
 <div class="how">
@@ -48,21 +52,21 @@ main{max-width:760px;margin:0 auto;padding:28px 16px 64px;display:flex;flex-dire
 
 <style>
 .lvl{margin-top:12px;display:flex;flex-direction:column;gap:2px}
-.lvl h2{font-size:26px}
+.lvl h2{font-size:1.625rem}
 .stage{background:var(--card);border:1px solid var(--line);border-radius:10px}
 .stage>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;padding:16px 20px}
 .stage>summary::-webkit-details-marker{display:none}
 .stage>summary:focus-visible{outline:3px solid var(--curve);outline-offset:2px;border-radius:10px}
-.num{font:700 22px var(--display);width:42px;height:42px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center}
-.st b{font:700 20px var(--display);display:block}
-.st span{color:var(--ink2);font-size:15px;display:block}
+.num{font:700 1.375rem var(--display);width:42px;height:42px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center}
+.st b{font:700 1.25rem var(--display);display:block}
+.st span{color:var(--ink2);font-size:0.9375rem;display:block}
 .stage[open]>summary{border-bottom:1px solid var(--line)}
 .body{padding:8px 20px 20px;display:flex;flex-direction:column;gap:12px}
-.body h3{font-size:20px;margin-top:10px;padding-top:6px;color:var(--curve)}
+.body h3{font-size:1.25rem;margin-top:10px;padding-top:6px;color:var(--curve)}
 .body ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
 .ex{border:1px solid var(--line);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
-.ex h4{font-size:17px}
-.work{display:flex;flex-direction:column;gap:3px;border-left:3px solid var(--line);padding-left:12px;font-size:16.5px}
+.ex h4{font-size:1.0625rem}
+.work{display:flex;flex-direction:column;gap:3px;border-left:3px solid var(--line);padding-left:12px;font-size:1.0312rem}
 .ans{margin:0;font-weight:600;color:var(--ok)}
 .pr{border:1px dashed var(--line);border-radius:8px;padding:12px 14px}
 .pr>p{margin:0 0 8px}
@@ -72,7 +76,7 @@ main{max-width:760px;margin:0 auto;padding:28px 16px 64px;display:flex;flex-dire
 .done{display:flex;gap:10px;align-items:center;margin-top:8px;font-weight:600}
 .done input{width:20px;height:20px;accent-color:var(--accent)}
 .ctl{display:grid;grid-template-columns:repeat(2,1fr);gap:10px 18px}
-.ctl label{display:flex;flex-direction:column;font-size:15px;color:var(--ink2);gap:2px}
+.ctl label{display:flex;flex-direction:column;font-size:0.9375rem;color:var(--ink2);gap:2px}
 .ctl output{color:var(--ink);font-weight:600}
 .ctl input[type=range]{width:100%;accent-color:var(--accent)}
 svg.g{width:100%;height:auto;background:var(--bg);border:1px solid var(--line);border-radius:8px}
@@ -83,13 +87,13 @@ svg .ln{stroke:var(--accent);stroke-width:2.5;fill:none}
 svg .cv{stroke:var(--curve);stroke-width:2.5;fill:none}
 svg .tri{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:5 4;fill:none}
 svg .pt{fill:var(--accent);stroke:var(--card);stroke-width:2}
-svg .lab{fill:var(--ink);font-weight:600;font-size:13px}
-.readout{font-family:var(--display);font-size:20px;padding:10px 12px;border-left:4px solid var(--accent);background:var(--bg);border-radius:4px}
+svg .lab{fill:var(--ink);font-weight:600;font-size:0.8125rem}
+.readout{font-family:var(--display);font-size:1.25rem;padding:10px 12px;border-left:4px solid var(--accent);background:var(--bg);border-radius:4px}
 .q{display:flex;flex-direction:column;gap:8px;padding:14px;border:1px dashed var(--line);border-radius:8px}
 .q p{margin:0}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .row input[type=text]{width:110px;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
-button{font:600 16px var(--body);padding:9px 16px;border-radius:6px;border:0;background:var(--accent);color:#fff;cursor:pointer;min-height:40px}
+button{font:600 1.0rem var(--body);padding:9px 16px;border-radius:6px;border:0;background:var(--accent);color:#fff;cursor:pointer;min-height:40px}
 button:focus-visible,input:focus-visible{outline:3px solid var(--curve);outline-offset:2px}
 .fb{min-height:1.4em;font-weight:600}
 .fb.ok{color:var(--ok)}.fb.no{color:var(--bad)}
@@ -297,10 +301,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--curve);outline-
 
 <style>
 #ref{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px;display:flex;flex-direction:column;gap:12px}
-#ref h2{font-size:24px}
+#ref h2{font-size:1.5rem}
 .tw{overflow-x:auto}
 table{border-collapse:collapse;width:100%;min-width:420px}
-th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);font-size:16px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);font-size:1.0rem}
 th{color:var(--ink2);font-weight:600}
 </style>
 <section id="ref"><h2>Quick reference</h2>
@@ -392,6 +396,12 @@ function count(){var n=0,i;for(i=1;i<=18;i++)if(document.getElementById('s'+i).c
 for(var i=1;i<=18;i++){(function(k){var el=document.getElementById('s'+k);try{el.checked=localStorage.getItem('calc-s'+k)==='1'}catch(e){}el.addEventListener('change',function(){try{localStorage.setItem('calc-s'+k,el.checked?'1':'0')}catch(e){}count()})})(i)}
 count();
 })();
+
+
+/* Text size, remembered in this browser only */
+(function(){var z=100;try{z=parseInt(localStorage.getItem('hesabu-size'),10)||100}catch(e){}
+function set(v){z=Math.max(80,Math.min(130,v));document.documentElement.style.fontSize=z+'%';try{localStorage.setItem('hesabu-size',z)}catch(e){}}
+set(z);document.getElementById('fm').addEventListener('click',function(){set(z-5)});document.getElementById('fp').addEventListener('click',function(){set(z+5)})})();
 
 /* Offline support */
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
