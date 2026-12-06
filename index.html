@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hesabu: Calculus From Scratch</title>
+<meta name="theme-color" content="#16233a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+/* Layout: one narrow reading column; plan first, then live lessons. Survey-sheet look: pale paper, navy ink, safety-orange accent. Fully offline: system fonts only. */
+:root{--bg:#f4f5f2;--card:#fff;--ink:#16233a;--ink2:#56627a;--line:#d9ddd6;--accent:#e4570f;--curve:#0e7c86;--ok:#2f7d32;--bad:#b3261e;--display:"Avenir Next","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101722;--card:#18212f;--ink:#e8ecf3;--ink2:#9aa6bb;--line:#2b3649;--accent:#ff8a4c;--curve:#4fc3cc;--ok:#6fcf74;--bad:#ff8a80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101722;--card:#18212f;--ink:#e8ecf3;--ink2:#9aa6bb;--line:#2b3649;--accent:#ff8a4c;--curve:#4fc3cc;--ok:#6fcf74;--bad:#ff8a80;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 var(--body)}
+h1,h2,h3{font-family:var(--display);font-weight:700;text-wrap:balance;line-height:1.15;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+main{max-width:760px;margin:0 auto;padding:28px 16px 64px;display:flex;flex-direction:column;gap:28px}
+.top h1{font-size:clamp(30px,6vw,44px)}
+.top p{color:var(--ink2);margin:10px 0 0;max-width:60ch}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px;display:flex;flex-direction:column;gap:14px}
+section h2{font-size:24px}
+.sub{color:var(--ink2);margin:0}
+</style>
+<main>
+<header class="top">
+<h1>Hesabu: Calculus From Scratch</h1>
+<p>Differentiation and integration, built from the thing you already do on site: reading gradients and summing areas. Works offline once opened.</p>
+</header>
+
+<section id="plan">
+<style>
+#plan ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+#plan li{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start;padding:12px;border:1px solid var(--line);border-radius:8px}
+#plan input{width:20px;height:20px;margin-top:3px;accent-color:var(--accent)}
+#plan b{font-family:var(--display);font-size:18px;display:block}
+#plan span{color:var(--ink2);font-size:15.5px;display:block}
+#plan em{font-style:normal;color:var(--accent);font-weight:600}
+</style>
+<h2>The plan</h2>
+<p class="sub">Six stages, in order. Tick one off when you can do the "done when" test without looking.</p>
+<ol id="stages">
+<li><input type="checkbox" id="s1" aria-label="Stage 1 done"><label for="s1"><b>1. Gradient of a straight line</b><span>Rise over run, as a number and as a percentage. <em>Done when:</em> you can find the gradient from any two points.</span></label></li>
+<li><input type="checkbox" id="s2" aria-label="Stage 2 done"><label for="s2"><b>2. Curves and the limit idea</b><span>On a curve the gradient changes. Squeeze two points together until they meet. <em>Done when:</em> you can explain why the gradient of x² at x = 1 is 2.</span></label></li>
+<li><input type="checkbox" id="s3" aria-label="Stage 3 done"><label for="s3"><b>3. The derivative and its rules</b><span>Power rule, constants, sums. <em>Done when:</em> you can differentiate 3x⁴ − 5x + 7 by hand.</span></label></li>
+<li><input type="checkbox" id="s4" aria-label="Stage 4 done"><label for="s4"><b>4. Using derivatives</b><span>Where is the gradient zero? Highest point of a vertical curve, rates of change. <em>Done when:</em> you can find the top of a parabola.</span></label></li>
+<li><input type="checkbox" id="s5" aria-label="Stage 5 done"><label for="s5"><b>5. Integration as summing</b><span>Cut an area into thin strips and add them, like a cross-section split into trapezoids. <em>Done when:</em> you can estimate an area under a curve with strips.</span></label></li>
+<li><input type="checkbox" id="s6" aria-label="Stage 6 done"><label for="s6"><b>6. The link between the two</b><span>Integration undoes differentiation, so areas become formulas. <em>Done when:</em> you can integrate x² and use it to find an area exactly.</span></label></li>
+</ol>
+</section>
+
+<section id="l1">
+<style>
+.ctl{display:grid;grid-template-columns:repeat(2,1fr);gap:10px 18px}
+.ctl label{display:flex;flex-direction:column;font-size:15px;color:var(--ink2);gap:2px}
+.ctl output{color:var(--ink);font-weight:600}
+.ctl input[type=range]{width:100%;accent-color:var(--accent)}
+svg.g{width:100%;height:auto;background:var(--bg);border:1px solid var(--line);border-radius:8px}
+svg .gl{stroke:var(--line);stroke-width:1}
+svg .ax{stroke:var(--ink2);stroke-width:1.5}
+svg text{fill:var(--ink2);font:12px var(--body)}
+svg .ln{stroke:var(--accent);stroke-width:2.5;fill:none}
+svg .cv{stroke:var(--curve);stroke-width:2.5;fill:none}
+svg .tri{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:5 4;fill:none}
+svg .pt{fill:var(--accent);stroke:var(--card);stroke-width:2}
+svg .lab{fill:var(--ink);font-weight:600;font-size:13px}
+.readout{font-family:var(--display);font-size:20px;padding:10px 12px;border-left:4px solid var(--accent);background:var(--bg);border-radius:4px}
+.q{display:flex;flex-direction:column;gap:8px;padding:14px;border:1px dashed var(--line);border-radius:8px}
+.q p{margin:0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row input[type=text]{width:110px;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+button{font:600 16px var(--body);padding:9px 16px;border-radius:6px;border:0;background:var(--accent);color:#fff;cursor:pointer;min-height:40px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--curve);outline-offset:2px}
+.fb{min-height:1.4em;font-weight:600}
+.fb.ok{color:var(--ok)}.fb.no{color:var(--bad)}
+@media (max-width:520px){.ctl{grid-template-columns:1fr}}
+</style>
+<h2>Lesson 1: gradient of a straight line</h2>
+<p class="sub">Drag the sliders. The line is y = m·x + c. Points A and B sit on it; the dashed triangle shows the run (across) and the rise (up).</p>
+<div class="ctl">
+<label>m (steepness) <output id="mo">2</output><input type="range" id="m" min="-3" max="3" step="0.5" value="2"></label>
+<label>c (height at x = 0) <output id="co">1</output><input type="range" id="c" min="-2" max="4" step="1" value="1"></label>
+<label>A at x = <output id="x1o">1</output><input type="range" id="x1" min="0" max="4" step="0.5" value="1"></label>
+<label>B at x = <output id="x2o">3</output><input type="range" id="x2" min="0" max="4" step="0.5" value="3"></label>
+</div>
+<svg class="g" id="g1" viewBox="0 0 560 320" role="img" aria-label="Graph of a straight line with points A and B and a rise and run triangle"></svg>
+<div class="readout" id="r1"></div>
+<div class="q">
+<p><b>Try 1.</b> Set m = 2, c = 1, A at x = 1, B at x = 3. What is the gradient between A and B?</p>
+<div class="row"><input type="text" id="a1" inputmode="decimal" aria-label="Answer to try 1"><button id="b1">Check</button></div>
+<div class="fb" id="f1" aria-live="polite"></div>
+</div>
+<div class="q">
+<p><b>Try 2.</b> A line goes through (0, 4) and (2, 0). Work out rise ÷ run on paper. What is the gradient?</p>
+<div class="row"><input type="text" id="a2" inputmode="decimal" aria-label="Answer to try 2"><button id="b2">Check</button></div>
+<div class="fb" id="f2" aria-live="polite"></div>
+</div>
+<p class="sub">Notice what stays the same when you move A and B along the line. That fact is what breaks on a curve, which is the next lesson.</p>
+</section>
+
+<section id="l2">
+<h2>Lesson 2: preview of a curve</h2>
+<p class="sub">The curve is y = x². Point P is fixed at x = 1. Point Q slides toward it. The orange line through both is a secant, and its gradient is rise ÷ run, same as before.</p>
+<div class="ctl">
+<label>Gap h between P and Q <output id="ho">2</output><input type="range" id="h" min="0" max="6" step="1" value="0"></label>
+</div>
+<svg class="g" id="g2" viewBox="0 0 560 320" role="img" aria-label="Parabola y equals x squared with a secant line through P and Q"></svg>
+<div class="readout" id="r2"></div>
+<div class="q">
+<p><b>Try 3.</b> Drag h down to its smallest value and watch the secant gradient. What single number is it heading toward?</p>
+<div class="row"><input type="text" id="a3" inputmode="decimal" aria-label="Answer to try 3"><button id="b3">Check</button></div>
+<div class="fb" id="f3" aria-live="polite"></div>
+</div>
+<p class="sub">That number is the derivative of x² at x = 1. Stage 2 and 3 of the plan turn this squeeze into a rule.</p>
+</section>
+</main>
+
+<script>
+(function(){
+var W=560,H=320,P=34;
+function map(xr,yr){return{sx:function(x){return P+(x-xr[0])/(xr[1]-xr[0])*(W-2*P)},sy:function(y){return H-P-(y-yr[0])/(yr[1]-yr[0])*(H-2*P)}}}
+function grid(M,xr,yr){var s='',i;
+for(i=Math.ceil(xr[0]);i<=xr[1];i++){s+='<line class="'+(i===0?'ax':'gl')+'" x1="'+M.sx(i)+'" x2="'+M.sx(i)+'" y1="'+M.sy(yr[0])+'" y2="'+M.sy(yr[1])+'"/>';if(i!==0)s+='<text x="'+M.sx(i)+'" y="'+(H-P+16)+'" text-anchor="middle">'+i+'</text>'}
+for(i=Math.ceil(yr[0]);i<=yr[1];i++){if(i%2!==0&&yr[1]-yr[0]>10)continue;s+='<line class="'+(i===0?'ax':'gl')+'" x1="'+M.sx(xr[0])+'" x2="'+M.sx(xr[1])+'" y1="'+M.sy(i)+'" y2="'+M.sy(i)+'"/>';if(i!==0)s+='<text x="'+(P-6)+'" y="'+(M.sy(i)+4)+'" text-anchor="end">'+i+'</text>'}
+return s}
+function num(id){return parseFloat(document.getElementById(id).value)}
+function r2(n){return Math.round(n*1000)/1000}
+
+/* Lesson 1 */
+var xr1=[-1,5],yr1=[-4,12],M1=map(xr1,yr1);
+function draw1(){
+var m=num('m'),c=num('c'),x1=num('x1'),x2=num('x2');
+['m','c','x1','x2'].forEach(function(k){document.getElementById(k+'o').textContent=document.getElementById(k).value});
+var f=function(x){return m*x+c},y1=f(x1),y2=f(x2),s=grid(M1,xr1,yr1);
+s+='<line class="ln" x1="'+M1.sx(xr1[0])+'" y1="'+M1.sy(f(xr1[0]))+'" x2="'+M1.sx(xr1[1])+'" y2="'+M1.sy(f(xr1[1]))+'"/>';
+s+='<polyline class="tri" points="'+M1.sx(x1)+','+M1.sy(y1)+' '+M1.sx(x2)+','+M1.sy(y1)+' '+M1.sx(x2)+','+M1.sy(y2)+'"/>';
+s+='<text class="lab" x="'+(M1.sx((x1+x2)/2))+'" y="'+(M1.sy(y1)+(y2>=y1?16:-8))+'" text-anchor="middle">run '+r2(x2-x1)+'</text>';
+s+='<text class="lab" x="'+(M1.sx(x2)+8)+'" y="'+M1.sy((y1+y2)/2)+'">rise '+r2(y2-y1)+'</text>';
+s+='<circle class="pt" cx="'+M1.sx(x1)+'" cy="'+M1.sy(y1)+'" r="6"/><text class="lab" x="'+(M1.sx(x1)-12)+'" y="'+(M1.sy(y1)-8)+'">A</text>';
+s+='<circle class="pt" cx="'+M1.sx(x2)+'" cy="'+M1.sy(y2)+'" r="6"/><text class="lab" x="'+(M1.sx(x2)+10)+'" y="'+(M1.sy(y2)-8)+'">B</text>';
+document.getElementById('g1').innerHTML=s;
+var r=document.getElementById('r1');
+if(x1===x2){r.textContent='A and B are the same point: run is 0, so there is no gradient to measure.'}
+else{var g=(y2-y1)/(x2-x1);r.textContent='Gradient = '+r2(y2-y1)+' ÷ '+r2(x2-x1)+' = '+r2(g)+'  ('+r2(g*100)+'%)'}
+}
+['m','c','x1','x2'].forEach(function(k){document.getElementById(k).addEventListener('input',draw1)});
+draw1();
+
+/* Lesson 2 */
+var xr2=[-1,4],yr2=[-2,12],M2=map(xr2,yr2),hs=[2,1,0.5,0.25,0.1,0.05,0.01];
+function draw2(){
+var h=hs[num('h')];document.getElementById('ho').textContent=h;
+var x0=1,y0=1,xq=x0+h,yq=xq*xq,g=(yq-y0)/h,s=grid(M2,xr2,yr2),pts=[],x;
+for(x=-1;x<=4.001;x+=0.1)pts.push(M2.sx(x)+','+M2.sy(x*x));
+s+='<polyline class="cv" points="'+pts.join(' ')+'"/>';
+var ya=y0+g*(xr2[0]-x0),yb=y0+g*(xr2[1]-x0);
+s+='<line class="ln" x1="'+M2.sx(xr2[0])+'" y1="'+M2.sy(ya)+'" x2="'+M2.sx(xr2[1])+'" y2="'+M2.sy(yb)+'"/>';
+s+='<circle class="pt" cx="'+M2.sx(x0)+'" cy="'+M2.sy(y0)+'" r="6"/><text class="lab" x="'+(M2.sx(x0)-16)+'" y="'+(M2.sy(y0)+20)+'">P</text>';
+s+='<circle class="pt" cx="'+M2.sx(xq)+'" cy="'+M2.sy(yq)+'" r="6"/><text class="lab" x="'+(M2.sx(xq)+10)+'" y="'+(M2.sy(yq)-8)+'">Q</text>';
+document.getElementById('g2').innerHTML=s;
+document.getElementById('r2').textContent='Q at x = '+r2(xq)+': rise '+r2(yq-y0)+' ÷ run '+h+' = '+r2(g);
+}
+document.getElementById('h').addEventListener('input',draw2);draw2();
+
+/* Answer checks */
+function check(btn,inp,fb,ans,right,wrong){
+document.getElementById(btn).addEventListener('click',function(){
+var v=parseFloat(document.getElementById(inp).value.replace(',','.')),f=document.getElementById(fb);
+if(isNaN(v)){f.className='fb';f.textContent='Type a number first.';return}
+if(Math.abs(v-ans)<0.0001){f.className='fb ok';f.textContent=right}else{f.className='fb no';f.textContent=wrong}
+})}
+check('b1','a1','f1',2,'Correct. Rise 4 over run 2 gives 2.','Not yet. Read the rise and run labels on the graph, then divide rise by run.');
+check('b2','a2','f2',-2,'Correct. The line falls, so the gradient is negative.','Not yet. Going from (0, 4) to (2, 0), how far does y change, and does it go up or down?');
+check('b3','a3','f3',2,'Yes. The secant gradient is 2 + h, so it closes in on 2 as h shrinks.','Look at the readout at h = 0.1, 0.05 and 0.01. Which number do they crowd around?');
+
+/* Remember ticked stages in this browser only */
+try{for(var i=1;i<=6;i++){(function(k){var el=document.getElementById('s'+k);el.checked=localStorage.getItem('calc-s'+k)==='1';el.addEventListener('change',function(){try{localStorage.setItem('calc-s'+k,el.checked?'1':'0')}catch(e){}})})(i)}}catch(e){}
+})();
+
+/* Offline support */
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
+</script>
+</body>
+</html>
